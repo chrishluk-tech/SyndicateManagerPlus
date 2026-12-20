@@ -14,12 +14,14 @@ Use the **GitHub** button in AI Studio (or `git push`) to connect and push this 
 ## 2. Build an APK Automatically
 Once pushed to GitHub, the workflow runs automatically:
 - **Every push to `main`**: Builds a downloadable APK attached as a workflow artifact under **Actions -> Build & Release Android APK**.
-- **Tag push (`v*`)**: Builds the APK and publishes a **GitHub Release** with the `.apk` attached.
+- **Publishing a GitHub Release in the UI** or **pushing a tag (`v*`)**: Builds the APK and attaches it to that **GitHub Release**.
   ```bash
   git tag v1.0.0
   git push origin v1.0.0
   ```
-- **Manual run**: Go to **Actions -> Build & Release Android APK -> Run workflow**. Enter an optional tag (e.g., `v1.0.0`) to also publish a GitHub Release.
+- **Manual run (including attaching to an existing release)**: Go to **Actions -> Build & Release Android APK -> Run workflow**, enter your existing tag (e.g., `v1.0.0`) in `release_tag`, and it will build and attach the `.apk` to that release.
+
+> **Only seeing `.zip` / `.tar.gz` source archives on a release?** GitHub always generates those automatically. If there's no `.apk` alongside them, check the **Actions** tab to confirm `.github/workflows/build-android.yml` was pushed and finished without errors (if a push synced before the workflow file existed, add it via the GitHub UI or re-push, then run the workflow manually with `release_tag: v1.0.0`).
 
 ## 3. Installing the APK on Android
 1. Download the `.apk` from your GitHub Release (or Actions artifact).
