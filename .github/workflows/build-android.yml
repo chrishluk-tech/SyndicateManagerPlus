@@ -71,7 +71,7 @@ jobs:
             echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
             echo "Configured android/app/google-services.json from secret."
           else
-            echo "No GOOGLE_SERVICES_JSON secret found; continuing without google-services plugin."
+            echo "::warning::GOOGLE_SERVICES_JSON secret is not set. Native Google Sign-In on Android requires google-services.json from Firebase Console."
           fi
 
       - name: Configure optional release keystore
@@ -89,7 +89,7 @@ jobs:
             echo "Release signing keystore configured."
           else
             echo "signed_release=false" >> "$GITHUB_OUTPUT"
-            echo "No release keystore secrets set; will build an installable debug-signed APK."
+            echo "::warning::No release keystore secrets set; building debug-signed APK. Note: debug SHA-1 changes on each fresh CI runner, so Google Sign-In needs a persistent release keystore."
           fi
 
       - name: Determine version info
@@ -156,6 +156,13 @@ jobs:
           fi
           echo "apk_path=release-artifacts/${APK_NAME}" >> "$GITHUB_OUTPUT"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Print APK signing fingerprints (for Firebase Console)
+        env:
+          APK_PATH: ${{ steps.build.outputs.apk_path }}
+        run: |
+          echo "=== Copy these fingerprints into Firebase Console (Android app: com.syndicatepro.app) ==="
+          keytool -printcert -jarfile "$APK_PATH" | grep -E "SHA1:|SHA256:" || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

@@ -393,21 +393,17 @@ export default function App() {
       await loginWithGoogle();
     } catch (error: any) {
       console.error("Login failed", error);
-      if (error.code === 'auth/popup-closed-by-user') {
-        setAuthError('Sign-in window was closed before completion. Please try again.');
-      } else if (error.code === 'auth/popup-blocked') {
-        setAuthError(
-          Capacitor.isNativePlatform()
-            ? 'Google Sign-In popup is blocked inside the Android WebView. Use the web app or configure native Firebase Auth (see ANDROID_RELEASE.md).'
-            : 'The sign-in popup was blocked by your browser. Please allow popups for this site.'
-        );
-      } else if (
-        Capacitor.isNativePlatform() &&
-        (error.code === 'auth/operation-not-supported-in-this-environment' ||
-          error.code === 'auth/unauthorized-domain' ||
-          error.code === 'auth/web-storage-unsupported')
-      ) {
-        setAuthError('Google Sign-In in the Android APK requires Firebase native auth configuration. See ANDROID_RELEASE.md for setup details.');
+      const errMsg = error instanceof Error ? error.message : String(error?.message || error || '');
+      if (error?.code === 'auth/popup-closed-by-user' || /cancel/i.test(errMsg)) {
+        setAuthError('Sign-in was cancelled before completion. Please try again.');
+      } else if (error?.code === 'auth/popup-blocked') {
+        setAuthError('The sign-in popup was blocked by your browser. Please allow popups for this site.');
+      } else if (Capacitor.isNativePlatform()) {
+        if (/10:|DEVELOPER_ERROR|12500|default_web_client_id|credential/i.test(errMsg)) {
+          setAuthError('Native Google Sign-In needs your Android SHA-1 fingerprint and google-services.json configured in Firebase Console (see ANDROID_RELEASE.md).');
+        } else {
+          setAuthError(errMsg || 'Google Sign-In failed on Android. Please check your Firebase configuration.');
+        }
       } else {
         setAuthError('An unexpected error occurred during sign-in. Please try again.');
       }

@@ -45,11 +45,23 @@ For signed release APKs (`SyndicatePro-vX.Y.Z-release.apk`) that allow seamless 
    - `KEY_ALIAS`: `syndicatepro`
    - `KEY_PASSWORD`: Your key password
 
-## 5. Firebase & Google Sign-In Note
-Google blocks OAuth popup sign-in (`signInWithPopup`) inside embedded Android WebViews (`disallowed_useragent` / popup blocked). To enable full Google Sign-In inside the native APK:
-1. Add an Android app (`com.syndicatepro.app`) in Firebase Console with your keystore's SHA-1 and SHA-256 fingerprints.
-2. Download `google-services.json` and save its raw contents as a GitHub Secret named `GOOGLE_SERVICES_JSON` (the workflow writes it to `android/app/google-services.json` automatically).
-3. Add a native auth plugin such as `@capacitor-firebase/authentication` or switch sign-in to an external browser/Credential Manager flow.
+## 5. Native Google Sign-In on Android (Configured)
+This app uses **`@capacitor-firebase/authentication`** (`skipNativeAuth: true`, bridged into the Firebase JS SDK) so Google Sign-In works natively on Android without WebView popup blocks.
+
+To activate it in your GitHub-built APK:
+1. **Set a permanent release keystore** (recommended—see section 4 above). GitHub's Ubuntu runners generate a random debug keystore on every run, so the SHA-1 changes unless you use your own keystore.
+2. **Copy your SHA-1 & SHA-256 fingerprints** from either:
+   - Your local keystore: `keytool -list -v -keystore release.keystore -alias syndicatepro`
+   - Or the **Print APK signing fingerprints** step in your GitHub Actions run log.
+3. **Register the Android app in Firebase Console** (`probable-achievment-8cf5x`):
+   - Go to **Project Settings → Your apps → Add app → Android**.
+   - Package name: `com.syndicatepro.app`
+   - Paste your **SHA-1** and **SHA-256** fingerprints.
+   - Make sure **Google** is enabled under **Authentication → Sign-in method**.
+4. **Add `GOOGLE_SERVICES_JSON` to GitHub Secrets**:
+   - Download `google-services.json` from Firebase Console.
+   - Copy its full contents into a GitHub repository secret named `GOOGLE_SERVICES_JSON` (**Settings → Secrets and variables → Actions**).
+   - Re-run **Build & Release Android APK** (e.g. with `release_tag: v1.0.1`).
 
 ## Local Android Studio Build
 If you have Android Studio and Java 21 installed locally:
