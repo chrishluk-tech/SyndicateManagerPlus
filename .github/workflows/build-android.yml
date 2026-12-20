@@ -29,10 +29,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
@@ -47,7 +47,7 @@ jobs:
         run: npx cap sync android
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -57,15 +57,11 @@ jobs:
         with:
           packages: 'platforms;android-36 build-tools;35.0.0 build-tools;36.0.0 platform-tools'
 
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+          gradle-version: '8.14.3'
+          cache-provider: 'basic'
 
       - name: Decode optional Firebase google-services.json
         env:
@@ -139,14 +135,22 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          chmod +x gradlew
+          rm -f gradle/wrapper/gradle-wrapper.jar
+          rm -f app/src/main/res/drawable/splash.png \
+                app/src/main/res/drawable-land-*/splash.png \
+                app/src/main/res/drawable-port-*/splash.png \
+                app/src/main/res/mipmap-mdpi/*.png \
+                app/src/main/res/mipmap-hdpi/*.png \
+                app/src/main/res/mipmap-xhdpi/*.png \
+                app/src/main/res/mipmap-xxhdpi/*.png \
+                app/src/main/res/mipmap-xxxhdpi/*.png
           mkdir -p ../release-artifacts
           if [ "$SIGNED_RELEASE" = "true" ]; then
-            ./gradlew assembleRelease --no-daemon --stacktrace -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
+            gradle assembleRelease --no-daemon --stacktrace -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
             APK_NAME="SyndicatePro-v${VERSION_NAME}-release.apk"
             cp app/build/outputs/apk/release/app-release.apk "../release-artifacts/${APK_NAME}"
           else
-            ./gradlew assembleDebug --no-daemon --stacktrace -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
+            gradle assembleDebug --no-daemon --stacktrace -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
             APK_NAME="SyndicatePro-v${VERSION_NAME}-debug.apk"
             cp app/build/outputs/apk/debug/app-debug.apk "../release-artifacts/${APK_NAME}"
           fi
