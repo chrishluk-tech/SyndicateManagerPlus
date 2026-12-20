@@ -30,11 +30,13 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Sparkles
+  Sparkles,
+  Plug
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useSyndicate } from './hooks/useSyndicate';
 import { Button, Card, Badge } from './components/ui/Base';
+import { ApiAgentsView } from './components/ApiAgentsView';
 import { formatCurrency, cn } from './lib/utils';
 import { PeriodStatus, PayoutType, Period, Member, PaymentModel, PayoutReport, Draw } from './types';
 import { format, parseISO, differenceInDays, addDays, startOfDay, isBefore } from 'date-fns';
@@ -318,7 +320,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'members' | 'draws' | 'payments' | 'history'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'members' | 'draws' | 'payments' | 'history' | 'api'>('dashboard');
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [showManageParticipants, setShowManageParticipants] = useState(false);
 
@@ -461,6 +463,8 @@ export default function App() {
         return <PaymentsView />;
       case 'history':
         return <HistoryView />;
+      case 'api':
+        return <ApiAgentsView />;
       default:
         return <DashboardView />;
     }
@@ -510,6 +514,7 @@ export default function App() {
               { id: 'draws', label: 'Weekly Draws', icon: Trophy },
               { id: 'payments', label: 'Payments', icon: Wallet },
               { id: 'history', label: 'History', icon: History },
+              { id: 'api', label: 'API & Agents', icon: Plug },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -556,7 +561,9 @@ export default function App() {
             >
               {isSidebarOpen ? <X className="w-5 h-5 text-m3-on-surface-variant" /> : <Menu className="w-5 h-5 text-m3-on-surface-variant" />}
             </button>
-            <h2 className="text-2xl font-bold tracking-tight capitalize text-m3-on-surface">{activeTab}</h2>
+            <h2 className="text-2xl font-bold tracking-tight capitalize text-m3-on-surface">
+              {activeTab === 'api' ? 'API & Agents' : activeTab}
+            </h2>
           </div>
           <div className="flex items-center gap-3">
             <button
