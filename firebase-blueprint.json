@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "Member": {
+      "title": "Member",
+      "description": "A syndicate member",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["name", "joinedAt", "active"]
+    },
+    "Period": {
+      "title": "Period",
+      "description": "A defined tracking period (e.g., Q1)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "maxLength": 100 },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["open", "closed", "draft"] },
+        "memberIds": { "type": "array", "items": { "type": "string" }, "maxItems": 50 },
+        "payoutStatus": { "type": "string", "enum": ["pending", "rolled_over", "paid"] },
+        "payoutType": { "type": "string", "enum": ["rollover", "cash", "none"] },
+        "closedAt": { "type": "string", "format": "date-time" },
+        "frequency": { "type": "string", "enum": ["weekly", "bi-weekly", "monthly"] },
+        "drawDays": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 6 }, "maxItems": 7 },
+        "costPerDraw": { "type": "number", "minimum": 0 },
+        "paymentModel": { "type": "string", "enum": ["up-front", "pay-as-you-go"] },
+        "payoutsConfirmed": { "type": "object" }
+      },
+      "required": ["name", "startDate", "endDate", "status", "memberIds", "payoutStatus", "frequency", "drawDays", "costPerDraw"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment record for a member in a period",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "memberId": { "type": "string" },
+        "periodId": { "type": "string" },
+        "amount": { "type": "number" },
+        "paidAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "periodId", "amount", "paidAt"]
+    },
+    "Draw": {
+      "title": "Draw",
+      "description": "A weekly draw result",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "periodId": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["periodId", "amount", "date"]
+    },
+    "PayoutReport": {
+      "title": "PayoutReport",
+      "description": "Historical winnings report for a period",
+      "type": "object",
+      "properties": {
+        "periodId": { "type": "string" },
+        "periodName": { "type": "string" },
+        "totalWinnings": { "type": "number" },
+        "payoutPerPerson": { "type": "number" },
+        "payoutType": { "type": "string" },
+        "closedAt": { "type": "string", "format": "date-time" },
+        "members": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "amount": { "type": "number" }
+            }
+          }
+        },
+        "payoutsConfirmed": { "type": "object" }
+      },
+      "required": ["periodId", "totalWinnings", "closedAt", "members", "payoutType", "payoutPerPerson"]
+    }
+  },
+  "firestore": {
+    "members": {
+      "schema": "Member",
+      "description": "Collection of syndicate members"
+    },
+    "periods": {
+      "schema": "Period",
+      "description": "Collection of periods"
+    },
+    "payments": {
+      "schema": "Payment",
+      "description": "Collection of payments"
+    },
+    "draws": {
+      "schema": "Draw",
+      "description": "Collection of draw winnings"
+    },
+    "reports": {
+      "schema": "PayoutReport",
+      "description": "Historical collection of period payout reports"
+    }
+  }
+}

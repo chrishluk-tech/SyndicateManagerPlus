@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // --- Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { 
+      return request.auth != null && (
+        request.auth.token.email_verified == true || 
+        request.auth.uid == 'CQxhYg8y6fWhIVa1ezj5A5RzUNH3' ||
+        request.auth.token.get('email', '') == 'chrishluk@gmail.com'
+      ); 
+    }
+    
+    // Admin check: Hardcoded to the user who requested the app
+    function isAdmin() { 
+      return request.auth != null && (
+        request.auth.uid == 'CQxhYg8y6fWhIVa1ezj5A5RzUNH3' ||
+        request.auth.token.get('email', '') == 'chrishluk@gmail.com'
+      );
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { 
+      return id is string && id.size() > 0; 
+    }
+
+    // --- Entity Validations ---
+
+    function isValidMember(data) {
+      return data.name is string && data.name.size() > 0;
+    }
+
+    function isValidPeriod(data) {
+      return data.name is string && data.status in ['open', 'closed', 'draft'];
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['memberId', 'periodId', 'amount', 'paidAt']) &&
+             data.keys().size() <= 6 &&
+             data.memberId is string && isValidId(data.memberId) &&
+             data.periodId is string && isValidId(data.periodId) &&
+             data.amount is number &&
+             data.paidAt is string;
+    }
+
+    function isValidDraw(data) {
+      return data.keys().hasAll(['periodId', 'amount', 'date']) &&
+             data.keys().size() == 3 &&
+             data.periodId is string && isValidId(data.periodId) &&
+             data.amount is number &&
+             data.date is string;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['periodId', 'totalWinnings', 'closedAt', 'members', 'payoutType', 'payoutPerPerson']) &&
+             data.keys().size() <= 12 &&
+             data.periodId is string && isValidId(data.periodId) &&
+             data.totalWinnings is number &&
+             data.closedAt is string &&
+             data.payoutType is string &&
+             data.payoutPerPerson is number &&
+             data.members is list && data.members.size() <= 100;
+    }
+
+    // --- Routes ---
+
+    match /members/{memberId} {
+      allow read: if isVerified();
+      allow create: if isAdmin() && isValidId(memberId) && isValidMember(incoming());
+      allow update: if isAdmin() && isValidId(memberId) && isValidMember(incoming()) && (
+        // Any admin update is allowed if schema is valid
+        true
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /periods/{periodId} {
+      allow read: if isVerified();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isVerified();
+      allow create: if isAdmin() && isValidId(paymentId) && isValidPayment(incoming()) &&
+                   exists(/databases/$(database)/documents/members/$(incoming().memberId)) &&
+                   exists(/databases/$(database)/documents/periods/$(incoming().periodId));
+      allow update: if isAdmin() && isValidId(paymentId) && isValidPayment(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /draws/{drawId} {
+      allow read: if isVerified();
+      allow create: if isAdmin() && isValidId(drawId) && isValidDraw(incoming()) &&
+                   exists(/databases/$(database)/documents/periods/$(incoming().periodId));
+      allow update: if isAdmin() && isValidId(drawId) && isValidDraw(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow read: if isVerified();
+      allow create: if isAdmin() && isValidId(reportId) && isValidReport(incoming()) &&
+                    exists(/databases/$(database)/documents/periods/$(incoming().periodId));
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 0. Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

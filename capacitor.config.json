@@ -1,0 +1,12 @@
+{
+  "appId": "com.syndicatepro.app",
+  "appName": "Syndicate Pro",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FEF7FF",
+    "allowMixedContent": false
+  }
+}

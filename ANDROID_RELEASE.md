@@ -1,0 +1,58 @@
+# Building & Releasing the Syndicate Pro Android APK
+
+This project is wrapped with **Capacitor 8** (`android/` directory) and includes an automated GitHub Actions workflow (`.github/workflows/build-android.yml`) that compiles an installable Android `.apk` and publishes it to **GitHub Releases**.
+
+## App Configuration
+- **App Name**: Syndicate Pro
+- **Package ID**: `com.syndicatepro.app`
+- **Min Android Version**: Android 7.0 (API 24)
+- **Target Android Version**: Android 16 (API 36)
+
+## 1. Push to GitHub
+Use the **GitHub** button in AI Studio (or `git push`) to connect and push this project to your GitHub repository.
+
+## 2. Build an APK Automatically
+Once pushed to GitHub, the workflow runs automatically:
+- **Every push to `main`**: Builds a downloadable APK attached as a workflow artifact under **Actions -> Build & Release Android APK**.
+- **Tag push (`v*`)**: Builds the APK and publishes a **GitHub Release** with the `.apk` attached.
+  ```bash
+  git tag v1.0.0
+  git push origin v1.0.0
+  ```
+- **Manual run**: Go to **Actions -> Build & Release Android APK -> Run workflow**. Enter an optional tag (e.g., `v1.0.0`) to also publish a GitHub Release.
+
+## 3. Installing the APK on Android
+1. Download the `.apk` from your GitHub Release (or Actions artifact).
+2. Open it on your Android device.
+3. If prompted, allow installation from unknown sources for your browser/Files app.
+
+> **Out-of-the-box signing**: If no release keystore secrets are configured yet, the workflow builds an installable debug-signed APK (`SyndicatePro-vX.Y.Z-debug.apk`).
+
+## 4. Optional: Permanent Release Signing Keystore
+For signed release APKs (`SyndicatePro-vX.Y.Z-release.apk`) that allow seamless in-place updates over older versions:
+
+1. Generate a keystore locally:
+   ```bash
+   keytool -genkeypair -v -keystore release.keystore -alias syndicatepro -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. Base64-encode it:
+   - macOS/Linux: `base64 -w 0 release.keystore` (or `base64 -i release.keystore | tr -d '\n'`)
+3. Add these **Repository Secrets** in GitHub (**Settings -> Secrets and variables -> Actions**):
+   - `ANDROID_KEYSTORE_BASE64`: The base64 string of `release.keystore`
+   - `KEYSTORE_PASSWORD`: Your keystore password
+   - `KEY_ALIAS`: `syndicatepro`
+   - `KEY_PASSWORD`: Your key password
+
+## 5. Firebase & Google Sign-In Note
+Google blocks OAuth popup sign-in (`signInWithPopup`) inside embedded Android WebViews (`disallowed_useragent` / popup blocked). To enable full Google Sign-In inside the native APK:
+1. Add an Android app (`com.syndicatepro.app`) in Firebase Console with your keystore's SHA-1 and SHA-256 fingerprints.
+2. Download `google-services.json` and save its raw contents as a GitHub Secret named `GOOGLE_SERVICES_JSON` (the workflow writes it to `android/app/google-services.json` automatically).
+3. Add a native auth plugin such as `@capacitor-firebase/authentication` or switch sign-in to an external browser/Credential Manager flow.
+
+## Local Android Studio Build
+If you have Android Studio and Java 21 installed locally:
+```bash
+npm install
+npm run android:build
+npm run android:open
+```

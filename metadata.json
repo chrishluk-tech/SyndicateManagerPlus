@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Syndicate Pro",
+  "description": "A comprehensive lottery syndicate tracker with period management, payment tracking, and automated payout reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

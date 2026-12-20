@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", sans-serif;
+  
+  --color-m3-primary: #6750A4;
+  --color-m3-on-primary: #FFFFFF;
+  --color-m3-primary-container: #E8DEF8;
+  --color-m3-on-primary-container: #21005D;
+  --color-m3-surface: #FEF7FF;
+  --color-m3-on-surface: #1D1B20;
+  --color-m3-surface-variant: #E7E0EC;
+  --color-m3-on-surface-variant: #49454F;
+  --color-m3-outline: #79747E;
+  --color-m3-outline-variant: #CAC4D0;
+  --color-m3-secondary-container: #E8DEF8;
+  --color-m3-on-secondary-container: #1D192B;
+  
+  --color-m3-card-bg: #FFFFFF;
+  
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 28px;
+}
+
+/* Base properties for variables to be overridden by classes */
+:root {
+  --color-m3-primary: #6750A4;
+  --color-m3-on-primary: #FFFFFF;
+  --color-m3-primary-container: #E8DEF8;
+  --color-m3-on-primary-container: #21005D;
+  --color-m3-surface: #FEF7FF;
+  --color-m3-on-surface: #1D1B20;
+  --color-m3-surface-variant: #E7E0EC;
+  --color-m3-on-surface-variant: #49454F;
+  --color-m3-outline: #79747E;
+  --color-m3-outline-variant: #CAC4D0;
+  --color-m3-secondary-container: #E8DEF8;
+  --color-m3-on-secondary-container: #1D192B;
+  --color-m3-card-bg: #FFFFFF;
+}
+
+.dark {
+  --color-m3-primary: #D0BCFF;
+  --color-m3-on-primary: #381E72;
+  --color-m3-primary-container: #4F378B;
+  --color-m3-on-primary-container: #E8DEF8;
+  --color-m3-surface: #0E0C15; /* deep slate-violet */
+  --color-m3-on-surface: #E6E1E5;
+  --color-m3-surface-variant: #25232A;
+  --color-m3-on-surface-variant: #CAC4D0;
+  --color-m3-outline: #938F99;
+  --color-m3-outline-variant: #444050;
+  --color-m3-secondary-container: #332F41;
+  --color-m3-on-secondary-container: #E8DEF8;
+  --color-m3-card-bg: #15121E; /* clean card container */
+}
+
+/* Smart Global Dark Mode Theme Overrides */
+.dark input:not([type="checkbox"]):not([type="radio"]), 
+.dark select, 
+.dark textarea {
+  background-color: var(--color-m3-surface-variant) !important;
+  color: var(--color-m3-on-surface) !important;
+  border-color: var(--color-m3-outline-variant) !important;
+}
+
+.dark .bg-white {
+  background-color: var(--color-m3-card-bg) !important;
+}
+
+.dark .bg-slate-50, 
+.dark .bg-slate-100, 
+.dark .bg-slate-100\/50, 
+.dark .bg-slate-100\/30 {
+  background-color: var(--color-m3-surface-variant) !important;
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-slate-700 {
+  color: var(--color-m3-on-surface) !important;
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: var(--color-m3-on-surface-variant) !important;
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-100\/50 {
+  border-color: var(--color-m3-outline-variant) !important;
+}
+
+body {
+  @apply bg-m3-surface text-m3-on-surface antialiased transition-colors duration-300;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-area-screen {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.safe-area-sidebar {
+  padding-top: calc(2rem + env(safe-area-inset-top));
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+  padding-left: calc(2rem + env(safe-area-inset-left));
+  padding-right: 2rem;
+}
+
+.safe-area-main {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  padding-left: calc(1rem + env(safe-area-inset-left));
+  padding-right: calc(1rem + env(safe-area-inset-right));
+}
+
+@media (min-width: 1024px) {
+  .safe-area-main {
+    padding-top: calc(2rem + env(safe-area-inset-top));
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    padding-left: calc(2rem + env(safe-area-inset-left));
+    padding-right: calc(2rem + env(safe-area-inset-right));
+  }
+}
+
+h1, h2, h3, h4 {
+  @apply tracking-tight font-semibold;
+}
+
+button, input, select {
+  @apply transition-all duration-200 outline-hidden;
+}
+
+.m3-card {
+  @apply bg-m3-card-bg border border-m3-outline-variant rounded-3xl p-6 shadow-xs;
+}
+
+.m3-input {
+  @apply bg-m3-card-bg border border-m3-outline rounded-lg px-3 py-2 text-sm text-m3-on-surface focus:ring-2 focus:ring-m3-primary focus:border-m3-primary outline-hidden;
+}
